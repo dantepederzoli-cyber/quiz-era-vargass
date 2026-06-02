@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Era Vargas - Verdadeiro ou Falso</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;text-align:center;padding:20px}
+.container{max-width:800px;margin:auto;background:white;padding:20px;border-radius:10px}
+button{padding:10px 20px;margin:10px;font-size:18px;cursor:pointer}
+#pergunta{font-size:22px;margin:20px 0}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Quiz: Era Vargas</h1>
+<h2>Pontos: <span id="pontos">0</span>/150</h2>
+<h3>Dificuldade: <span id="nivel">Fácil</span></h3>
+<div id="pergunta"></div>
+<button onclick="responder(true)">Verdadeiro</button>
+<button onclick="responder(false)">Falso</button>
+<p id="msg"></p>
+</div>
+
+<script>
+const banco = {
+facil:[
+["Getúlio Vargas chegou ao poder em 1930.",true],
+["A Era Vargas durou de 1930 a 1945.",true],
+["Vargas foi presidente apenas uma vez.",false],
+["A Revolução de 1930 levou Vargas ao poder.",true],
+["O Estado Novo começou em 1937.",true],
+["A CLT foi criada durante o governo Vargas.",true],
+["A CLT significa Consolidação das Leis do Trabalho.",true],
+["Vargas governou o Brasil durante a Segunda Guerra Mundial.",true],
+["O Estado Novo era um regime democrático.",false],
+["Vargas fechou o Congresso durante o Estado Novo.",true],
+["A carteira de trabalho foi fortalecida por Vargas.",true],
+["O apelido de Vargas era 'Pai dos Pobres'.",true],
+["Vargas nasceu no Rio Grande do Sul.",true],
+["A Era Vargas começou em 1950.",false],
+["O voto feminino foi reconhecido no período Vargas.",true],
+["Vargas era contra a industrialização.",false],
+["A propaganda governamental foi usada no Estado Novo.",true],
+["O DIP controlava informações e propaganda.",true],
+["A Era Vargas terminou em 1945 pela primeira vez.",true],
+["Getúlio Vargas foi deposto em 1945.",true]
+],
+medio:[
+["A Constituição de 1934 foi criada durante a Era Vargas.",true],
+["O Plano Cohen foi usado para justificar o Estado Novo.",true],
+["O DIP significa Departamento de Imprensa e Propaganda.",true],
+["A CSN foi criada para impulsionar a indústria.",true],
+["A Companhia Siderúrgica Nacional produzia aço.",true],
+["O Estado Novo tinha características autoritárias.",true],
+["Vargas foi eleito presidente novamente em 1950.",true],
+["A Justiça do Trabalho foi fortalecida por Vargas.",true],
+["O governo Vargas incentivou a industrialização.",true],
+["A Constituição de 1937 ampliou a democracia.",false],
+["O Plano Cohen era verdadeiro.",false],
+["O Estado Novo permitia ampla liberdade partidária.",false],
+["A Petrobras foi criada no segundo governo Vargas.",true],
+["A campanha 'O Petróleo é Nosso' relaciona-se a Vargas.",true],
+["A Revolução Constitucionalista ocorreu em 1932.",true],
+["São Paulo liderou a Revolução Constitucionalista.",true],
+["A AIB era um movimento integralista.",true],
+["A ANL era uma frente de esquerda.",true],
+["O Estado Novo terminou em 1945.",true],
+["Vargas apoiou a criação de empresas estatais.",true]
+],
+dificil:[
+["A Constituição de 1937 ficou conhecida como Polaca.",true],
+["O DIP foi criado em 1939.",true],
+["A Intentona Comunista ocorreu em 1935.",true],
+["A CSN foi instalada em Volta Redonda.",true],
+["O Estado Novo aboliu os partidos políticos.",true],
+["A legislação trabalhista ajudou a aproximar Vargas dos trabalhadores.",true],
+["A Força Expedicionária Brasileira lutou na Itália durante a Segunda Guerra.",true],
+["Vargas governou provisoriamente entre 1930 e 1934.",true],
+["A Constituição de 1934 previa voto secreto.",true],
+["O Estado Novo concentrou poderes no Executivo.",true],
+["A UDN foi uma forte opositora de Vargas.",true],
+["Carlos Lacerda foi crítico do governo Vargas.",true],
+["O atentado da Rua Tonelero ocorreu em 1954.",true],
+["A crise de 1954 contribuiu para o suicídio de Vargas.",true],
+["A carta-testamento foi divulgada após sua morte.",true],
+["O nacionalismo econômico marcou o segundo governo Vargas.",true],
+["A Petrobras foi criada em 1953.",true],
+["Vargas morreu em 24 de agosto de 1954.",true],
+["A Constituição de 1937 limitava direitos políticos.",true],
+["O governo Vargas incentivou a substituição de importações.",true]
+]
+};
+
+let pontos=0;
+let dificuldade="facil";
+let usadas=[];
+let atual=null;
+
+function nivelNome(){
+ return dificuldade==="facil"?"Fácil":dificuldade==="medio"?"Médio":"Difícil";
+}
+
+function atualizarDificuldade(){
+ if(pontos>=100) dificuldade="dificil";
+ else if(pontos>=50) dificuldade="medio";
+ else dificuldade="facil";
+ document.getElementById("nivel").textContent=nivelNome();
+}
+
+function novaPergunta(){
+ atualizarDificuldade();
+
+ let disponiveis=banco[dificuldade].filter(p=>!usadas.includes(p[0]));
+
+ if(disponiveis.length===0){
+   usadas=[];
+   disponiveis=banco[dificuldade];
+ }
+
+ atual=disponiveis[Math.floor(Math.random()*disponiveis.length)];
+ usadas.push(atual[0]);
+
+ document.getElementById("pergunta").textContent=atual[0];
+}
+
+function responder(resp){
+ if(resp===atual[1]){
+   pontos+=10;
+   document.getElementById("msg").textContent="Correto! +10 pontos";
+ }else{
+   pontos-=10;
+   document.getElementById("msg").textContent="Errado! -10 pontos";
+ }
+
+ document.getElementById("pontos").textContent=pontos;
+
+ if(pontos>=150){
+   document.body.innerHTML = `
+    <div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:Arial,sans-serif;background:#f4f4f4;">
+      <div style="background:white;padding:40px;border-radius:15px;text-align:center;">
+        <h1>🏆 PARABÉNS! 🏆</h1>
+        <h2>Você venceu o Quiz da Era Vargas!</h2>
+        <p>Você alcançou 150 pontos.</p>
+        <button onclick="location.reload()" style="padding:10px 20px;font-size:18px;">Jogar Novamente</button>
+      </div>
+    </div>`;
+    return;
+   pontos=0;
+   usadas=[];
+   document.getElementById("pontos").textContent=pontos;
+ }
+
+ novaPergunta();
+}
+
+novaPergunta();
+</script>
+</body>
+</html>
